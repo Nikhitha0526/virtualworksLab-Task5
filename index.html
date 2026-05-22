@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Team Availability Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .user { display:flex; justify-content:space-between; width:300px; padding:8px; border-bottom:1px solid #ddd; }
+    .available { color: green; font-weight: bold; }
+    .unavailable { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Team Availability Tracker</h1>
+  <div id="users"></div>
+
+<script>
+async function loadUsers() {
+  const res = await fetch('http://localhost:5001/users');
+  const users = await res.json();
+  const container = document.getElementById('users');
+  container.innerHTML = '';
+
+  users.forEach(user => {
+    const row = document.createElement('div');
+    row.className = 'user';
+
+    const label = document.createElement('span');
+    label.textContent = `${user.name} - ${user.available ? 'Available' : 'Unavailable'}`;
+    label.className = user.available ? 'available' : 'unavailable';
+
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = user.available;
+
+    toggle.addEventListener('change', async () => {
+      await fetch(`http://localhost:5001/users/${user.id}`, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ available: toggle.checked })
+      });
+      loadUsers();
+    });
+
+    row.appendChild(label);
+    row.appendChild(toggle);
+    container.appendChild(row);
+  });
+}
+
+loadUsers();
+</script>
+</body>
+</html>
